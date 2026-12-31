@@ -90,9 +90,32 @@ body {
 	z-index: 1;
 }
 		</style>
-		<style>@media (orientation:portrait) and (pointer:coarse){body::before{content:'';position:fixed;inset:0;z-index:9;background:#102133}body::after{content:'';position:fixed;z-index:10;left:50%;top:50%;width:200px;height:200px;margin:-100px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M12 4h16v32H12z'/%3E%3Cpath fill='%2323242c' d='M13 5h14v30H13z'/%3E%3Cpath fill='%23287a68' d='M14 8h12v23H14z'/%3E%3Cpath fill='%23d8322f' d='M20 12v11h-5z'/%3E%3Cpath fill='%23fff' d='M21 14v9h4zM15 24h10v2H16zM19 32h2v2h-2z'/%3E%3C/svg%3E") center/contain;animation:turn 2.4s ease-in-out infinite}}@keyframes turn{0%,25%{transform:none}60%,100%{transform:rotate(-90deg)}}</style><meta name="robots" content="noindex">
-<style>html,body{background:#7d1830;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}#status{background:#7d1830!important}#status-splash{display:none!important}#status-progress{accent-color:#f0b63c}</style>
-	</head>
+		<script>
+// The first touch of each race asks for the whole glass, where a browser gives
+// it. An iPhone or iPad only does from the home screen.
+(() => {
+const app = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const phone = matchMedia('(pointer: coarse)').matches;
+window.markTrap = { phone, home: phone && apple && !app && window.top === window, ask: true };
+document.addEventListener('touchend', () => {
+	const page = document.documentElement;
+	if (!markTrap.ask || app || apple || !phone || document.fullscreenElement || !page.requestFullscreen) return;
+	markTrap.ask = false;
+	page.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}, true);
+})();
+</script>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#28705f">
+<style>html,body{background:#28705f;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}#status{background:#7d1830!important}#status-splash{display:none!important}#status-progress{accent-color:#f0b63c}</style>
+	<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Mark Trap">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -110,7 +133,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":423724,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":428352,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
