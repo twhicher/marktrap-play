@@ -104,6 +104,32 @@ document.addEventListener('touchend', () => {
 	markTrap.ask = false;
 	page.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }, true);
+// A link to this race. A phone shares only from under a thumb, so it waits for
+// the thumb to lift, and not for long.
+let link = '';
+const give = () => {
+	if (!link) return;
+	const url = link; link = '';
+	const copy = () => navigator.clipboard.writeText(url).then(() => { markTrap.said = 'copied'; }, () => { prompt('', url); markTrap.said = 'shared'; });
+	if (phone && navigator.share) navigator.share({ url }).then(() => { markTrap.said = 'shared'; }, e => { if (e.name === 'AbortError') markTrap.said = 'no'; else copy(); });
+	else if (navigator.clipboard) copy();
+	else { prompt('', url); markTrap.said = 'shared'; }
+};
+for (const up of ['touchend', 'mouseup', 'keyup']) document.addEventListener(up, () => setTimeout(give, 0), true);
+markTrap.said = '';
+markTrap.invite = code => {
+	const at = new URL(location.href);
+	at.searchParams.set('race', code);
+	for (const word of ['seat', 'name']) at.searchParams.delete(word);
+	history.replaceState(null, '', at);
+	link = at.href;
+	setTimeout(give, 400);
+};
+markTrap.leave = () => {
+	const at = new URL(location.href);
+	for (const word of ['race', 'seat', 'name']) at.searchParams.delete(word);
+	history.replaceState(null, '', at);
+};
 })();
 </script>
 <meta name="robots" content="noindex">
@@ -133,7 +159,7 @@ document.addEventListener('touchend', () => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":536320,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":559640,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
