@@ -125,6 +125,38 @@ markTrap.keep = code => {
 	return at.href;
 };
 markTrap.invite = code => { link = markTrap.keep(code); setTimeout(give, 400); };
+// Passkeys: the phone asks for the face or the finger, and we pass on what it signs.
+const keys = navigator.credentials;
+markTrap.keys = !!(window.PublicKeyCredential && keys && window.isSecureContext && window.top === window);
+markTrap.pass = '';
+const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const text = data => btoa(String.fromCharCode(...new Uint8Array(data)));
+let ask = null;
+const go = () => {
+	if (!ask) return;
+	const now = ask; ask = null;
+	now().then(said => { markTrap.pass = JSON.stringify(said); }, e => { markTrap.pass = JSON.stringify({ no: e.name || 'no' }); });
+};
+for (const up of ['touchend', 'mouseup', 'keyup']) document.addEventListener(up, () => setTimeout(go, 0), true);
+markTrap.join = (challenge, who, name) => {
+	ask = async () => {
+		const made = await keys.create({ publicKey: {
+			challenge: bytes(challenge), rp: { id: location.hostname, name: 'Mark Trap' },
+			user: { id: bytes(who), name, displayName: name },
+			pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+			authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
+			attestation: 'none', timeout: 110000 } });
+		return { what: 'join', auth: text(made.response.getAuthenticatorData()), client: text(made.response.clientDataJSON) };
+	};
+	setTimeout(go, 300);
+};
+markTrap.signIn = challenge => {
+	ask = async () => {
+		const had = await keys.get({ publicKey: { challenge: bytes(challenge), rpId: location.hostname, userVerification: 'required', timeout: 110000 } });
+		return { what: 'in', id: text(had.rawId), auth: text(had.response.authenticatorData), signature: text(had.response.signature), client: text(had.response.clientDataJSON) };
+	};
+	setTimeout(go, 300);
+};
 markTrap.leave = () => {
 	const at = new URL(location.href);
 	for (const word of ['race', 'seat', 'name']) at.searchParams.delete(word);
@@ -159,7 +191,7 @@ markTrap.leave = () => {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":568296,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":606404,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
